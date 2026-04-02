@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useCallback } from 'react';
+import { useEffect, useRef, useCallback, useMemo } from 'react';
 import { useMessages } from '@/hooks/useMessages';
 import MessageItem from './MessageItem';
 import type { Message } from '@/lib/types';
@@ -20,13 +20,14 @@ export default function MessageList({
   newAIMessageId,
   onRetry,
 }: MessageListProps) {
-  const {
-    data,
-    isLoading,
-    fetchNextPage,
-    hasNextPage,
-    isFetchingNextPage,
-  } = useMessages(chatId);
+  const { data, isLoading, fetchNextPage, hasNextPage, isFetchingNextPage } =
+    useMessages(chatId);
+
+  // 페이지 순서 역전: 최신 페이지(page1)가 하단, 오래된 페이지가 상단
+  const allMessages: Message[] = useMemo(
+    () => (data ? [...data.pages].reverse().flatMap((page) => page.messages) : []),
+    [data]
+  );
 
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const prevScrollHeightRef = useRef<number>(0);
@@ -39,26 +40,28 @@ export default function MessageList({
     const container = scrollContainerRef.current;
 
     if (isFirstLoadRef.current && !isLoading) {
-      // 초기 로드 시 즉시 최하단
       container.scrollTop = container.scrollHeight;
       isFirstLoadRef.current = false;
     } else if (!isFetchingNextPage && !isFirstLoadRef.current) {
-      // 새 메시지 수신 시 부드럽게 최하단
       container.scrollTo({ top: container.scrollHeight, behavior: 'smooth' });
     }
-  }, [data?.pages.length, data?.pages[0]?.messages.length, isLoading, isFetchingNextPage, isAILoading]);
+  }, [allMessages.length, isLoading, isFetchingNextPage, isAILoading]);
 
   // 이전 메시지 로드 시 스크롤 위치 복원
   useEffect(() => {
-    if (!isFetchingNextPage && prevScrollHeightRef.current > 0 && scrollContainerRef.current) {
-      const newScrollHeight = scrollContainerRef.current.scrollHeight;
-      const diff = newScrollHeight - prevScrollHeightRef.current;
+    if (
+      !isFetchingNextPage &&
+      prevScrollHeightRef.current > 0 &&
+      scrollContainerRef.current
+    ) {
+      const diff =
+        scrollContainerRef.current.scrollHeight - prevScrollHeightRef.current;
       scrollContainerRef.current.scrollTop += diff;
       prevScrollHeightRef.current = 0;
     }
   }, [isFetchingNextPage]);
 
-  // 스크롤 최상단 감지 - IntersectionObserver
+  // 스크롤 최상단 감지 (IntersectionObserver)
   const handleFetchMore = useCallback(() => {
     if (hasNextPage && !isFetchingNextPage && scrollContainerRef.current) {
       prevScrollHeightRef.current = scrollContainerRef.current.scrollHeight;
@@ -72,9 +75,7 @@ export default function MessageList({
 
     const observer = new IntersectionObserver(
       (entries) => {
-        if (entries[0].isIntersecting) {
-          handleFetchMore();
-        }
+        if (entries[0].isIntersecting) handleFetchMore();
       },
       { threshold: 0.1 }
     );
@@ -83,39 +84,23 @@ export default function MessageList({
     return () => observer.disconnect();
   }, [handleFetchMore]);
 
-  // 페이지 순서 역전: 최신 페이지(page1)가 하단, 오래된 페이지가 상단
-  const allMessages: Message[] = data
-    ? [...data.pages].reverse().flatMap((page) => page.messages)
-    : [];
-
   if (isLoading) {
     return (
       <div className="flex flex-1 items-center justify-center">
-        <div className="flex gap-1">
-          <span className="w-2 h-2 bg-indigo-400 rounded-full animate-bounce [animation-delay:0ms]" />
-          <span className="w-2 h-2 bg-indigo-400 rounded-full animate-bounce [animation-delay:150ms]" />
-          <span className="w-2 h-2 bg-indigo-400 rounded-full animate-bounce [animation-delay:300ms]" />
-        </div>
+        <LoadingDots size="md" />
       </div>
     );
   }
 
   return (
-    <div
-      ref={scrollContainerRef}
-      className="flex-1 overflow-y-auto px-6 py-4"
-    >
+    <div ref={scrollContainerRef} className="flex-1 overflow-y-auto px-6 py-4">
       {/* 스크롤 최상단 감지 sentinel */}
       <div ref={topSentinelRef} className="h-1" />
 
       {/* 이전 메시지 로딩 인디케이터 */}
       {isFetchingNextPage && (
         <div className="flex justify-center py-3">
-          <div className="flex gap-1">
-            <span className="w-1.5 h-1.5 bg-gray-400 rounded-full animate-bounce [animation-delay:0ms]" />
-            <span className="w-1.5 h-1.5 bg-gray-400 rounded-full animate-bounce [animation-delay:150ms]" />
-            <span className="w-1.5 h-1.5 bg-gray-400 rounded-full animate-bounce [animation-delay:300ms]" />
-          </div>
+          <LoadingDots size="sm" />
         </div>
       )}
 
@@ -132,11 +117,7 @@ export default function MessageList({
       {isAILoading && (
         <div className="flex justify-start mb-4">
           <div className="bg-gray-100 rounded-2xl rounded-bl-sm px-4 py-3">
-            <div className="flex gap-1 items-center h-5">
-              <span className="w-2 h-2 bg-gray-400 rounded-full animate-bounce [animation-delay:0ms]" />
-              <span className="w-2 h-2 bg-gray-400 rounded-full animate-bounce [animation-delay:150ms]" />
-              <span className="w-2 h-2 bg-gray-400 rounded-full animate-bounce [animation-delay:300ms]" />
-            </div>
+            <LoadingDots size="md" />
           </div>
         </div>
       )}
@@ -155,6 +136,20 @@ export default function MessageList({
           </div>
         </div>
       )}
+    </div>
+  );
+}
+
+function LoadingDots({ size }: { size: 'sm' | 'md' }) {
+  const dot =
+    size === 'md'
+      ? 'w-2 h-2 bg-gray-400 rounded-full animate-bounce'
+      : 'w-1.5 h-1.5 bg-gray-400 rounded-full animate-bounce';
+  return (
+    <div className="flex gap-1 items-center">
+      <span className={`${dot} [animation-delay:0ms]`} />
+      <span className={`${dot} [animation-delay:150ms]`} />
+      <span className={`${dot} [animation-delay:300ms]`} />
     </div>
   );
 }
