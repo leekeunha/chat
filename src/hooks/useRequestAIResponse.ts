@@ -1,7 +1,6 @@
 import { useState, useCallback } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { messageService } from '@/services';
-import { QUERY_KEYS } from '@/constants';
 
 export function useRequestAIResponse(chatId: string) {
   const queryClient = useQueryClient();
@@ -10,8 +9,8 @@ export function useRequestAIResponse(chatId: string) {
   const mutation = useMutation({
     mutationFn: () => messageService.requestAIResponse(chatId),
     onSuccess: (aiMessage) => {
-      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.messages(chatId) });
-      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.chats });
+      queryClient.invalidateQueries({ queryKey: ['messages', chatId] });
+      queryClient.invalidateQueries({ queryKey: ['chats'] });
       setNewAIMessageId(aiMessage.id);
     },
   });

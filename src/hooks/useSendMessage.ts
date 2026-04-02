@@ -1,6 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { messageService } from '@/services';
-import { QUERY_KEYS } from '@/constants';
 
 export function useSendMessage(chatId: string) {
   const queryClient = useQueryClient();
@@ -8,8 +7,8 @@ export function useSendMessage(chatId: string) {
   return useMutation({
     mutationFn: (content: string) => messageService.sendMessage(chatId, content),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.messages(chatId) });
-      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.chats });
+      queryClient.invalidateQueries({ queryKey: ['messages', chatId] });
+      queryClient.invalidateQueries({ queryKey: ['chats'] });
     },
   });
 }
