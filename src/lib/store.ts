@@ -1,13 +1,13 @@
 import type { Chat, Message, PaginatedMessages } from './types';
 
-// 모듈 레벨 싱글턴 - 개발/프로토타입용 인메모리 저장소
-const store: {
-  chats: Chat[];
-  messages: Record<string, Message[]>;
-} = {
-  chats: [],
-  messages: {},
+// globalThis를 사용해 Next.js 라우트 간 모듈 인스턴스 분리 문제를 방지
+const g = globalThis as typeof globalThis & {
+  _chatStore?: { chats: Chat[]; messages: Record<string, Message[]> };
 };
+if (!g._chatStore) {
+  g._chatStore = { chats: [], messages: {} };
+}
+const store = g._chatStore;
 
 const DUMMY_RESPONSES = [
   '안녕하세요! 저는 AI 어시스턴트입니다. 무엇을 도와드릴까요?',
