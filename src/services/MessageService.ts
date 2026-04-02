@@ -1,12 +1,8 @@
 import type { MessageClient } from '@/httpClient/MessageClient';
 import { MessageModel } from '@/models/MessageModel';
+import type { PaginatedMessageModels } from './types';
 
-export interface PaginatedMessageModels {
-  messages: MessageModel[];
-  page: number;
-  totalPages: number;
-  hasMore: boolean;
-}
+export type { PaginatedMessageModels };
 
 export class MessageService {
   constructor(private readonly client: MessageClient) {}
