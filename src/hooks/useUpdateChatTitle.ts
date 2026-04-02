@@ -1,14 +1,10 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { ChatClient } from '@/httpClient/ChatClient';
-import { ChatService } from '@/services/ChatService';
+import { chatService } from '@/services';
 import { QUERY_KEYS } from '@/constants';
 import type { ChatModel } from '@/models/ChatModel';
 
 export function useUpdateChatTitle() {
   const queryClient = useQueryClient();
-
-  const chatClient = new ChatClient();
-  const chatService = new ChatService(chatClient);
 
   return useMutation({
     mutationFn: ({ chatId, title }: { chatId: string; title: string }) =>

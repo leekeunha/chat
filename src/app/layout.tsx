@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { Geist, Geist_Mono } from 'next/font/google';
 import './globals.css';
-import Providers from '@/providers/Providers';
+import TanstackQueryProvider from '@/providers/TanstackQueryProvider';
 import NetworkStatus from '@/components/NetworkStatus';
 
 const geistSans = Geist({
@@ -27,10 +27,10 @@ export default function RootLayout({
   return (
     <html lang="ko">
       <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
-        <Providers>
+        <TanstackQueryProvider>
           <NetworkStatus />
           {children}
-        </Providers>
+        </TanstackQueryProvider>
       </body>
     </html>
   );
