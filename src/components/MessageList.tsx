@@ -113,15 +113,6 @@ export default function MessageList({
         />
       ))}
 
-      {/* AI 응답 로딩 */}
-      {isAILoading && (
-        <div className="flex justify-start mb-4">
-          <div className="bg-gray-100 rounded-2xl rounded-bl-sm px-4 py-3">
-            <LoadingDots size="md" />
-          </div>
-        </div>
-      )}
-
       {/* AI 응답 에러 */}
       {aiError && (
         <div className="flex justify-start mb-4">

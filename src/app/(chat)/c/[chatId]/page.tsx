@@ -4,6 +4,7 @@ import { use, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import MessageForm, { type MessageFormHandle } from '@/components/MessageForm';
 import MessageList from '@/components/MessageList';
+import AILoadingBar from '@/components/AILoadingBar';
 import { useChatActions } from '@/hooks/useChatActions';
 
 const PENDING_MSG_KEY = 'pendingMessage';
@@ -57,7 +58,8 @@ export default function ChatPage({ params }: ChatPageProps) {
   const isInputDisabled = isSending || isAILoading;
 
   return (
-    <div className="flex flex-1 flex-col overflow-hidden">
+    <div className="relative flex flex-1 flex-col overflow-hidden">
+      <AILoadingBar isLoading={isAILoading} />
       <MessageList
         chatId={chatId}
         isAILoading={isAILoading}
