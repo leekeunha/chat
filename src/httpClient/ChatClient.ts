@@ -1,13 +1,6 @@
 import type { RemoteChat } from '@/models/RemoteChat';
 import { API_BASE } from '@/constants';
-
-async function handleResponse<T>(res: Response): Promise<T> {
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({ error: '알 수 없는 오류' }));
-    throw new Error(err.error ?? '요청에 실패했습니다.');
-  }
-  return res.json() as Promise<T>;
-}
+import { handleResponse } from './utils';
 
 export class ChatClient {
   async fetchChats(): Promise<RemoteChat[]> {

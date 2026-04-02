@@ -21,7 +21,7 @@ export function useFadeInText(
     const interval = setInterval(() => {
       count += 1;
       setVisibleCount(count);
-      if (count >= words.length) {
+        if (count >= words.length) {
         clearInterval(interval);
         onComplete?.();
       }

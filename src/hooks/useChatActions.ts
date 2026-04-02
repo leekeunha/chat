@@ -2,6 +2,7 @@ import { useState, useCallback } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { MessageClient } from '@/httpClient/MessageClient';
 import { MessageService } from '@/services/MessageService';
+import { QUERY_KEYS, ERROR_MESSAGES } from '@/constants';
 
 export function useChatActions(chatId: string) {
   const queryClient = useQueryClient();
@@ -15,9 +16,24 @@ export function useChatActions(chatId: string) {
   const [newAIMessageId, setNewAIMessageId] = useState<string | null>(null);
 
   const invalidateMessages = useCallback(() => {
-    queryClient.invalidateQueries({ queryKey: ['messages', chatId] });
-    queryClient.invalidateQueries({ queryKey: ['chats'] });
+    queryClient.invalidateQueries({ queryKey: QUERY_KEYS.messages(chatId) });
+    queryClient.invalidateQueries({ queryKey: QUERY_KEYS.chats });
   }, [chatId, queryClient]);
+
+  const requestAIMessage = useCallback(async () => {
+    setIsAILoading(true);
+    setAiError(null);
+    try {
+      const aiMessage = await messageService.requestAIResponse(chatId);
+      invalidateMessages();
+      setNewAIMessageId(aiMessage.id);
+    } catch {
+      setAiError(ERROR_MESSAGES.aiResponse);
+    } finally {
+      setIsAILoading(false);
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [chatId, invalidateMessages]);
 
   const sendMessage = useCallback(
     async (content: string) => {
@@ -30,48 +46,25 @@ export function useChatActions(chatId: string) {
         invalidateMessages();
       } catch (err) {
         sendError = true;
-        const msg = err instanceof Error ? err.message : '메시지 전송에 실패했습니다.';
+        const msg = err instanceof Error ? err.message : ERROR_MESSAGES.sendMessage;
         setAiError(msg);
       } finally {
         setIsSending(false);
       }
 
-      if (sendError) return;
-
-      // AI 응답 (서버에서 2초 지연)
-      setIsAILoading(true);
-      try {
-        const aiMessage = await messageService.requestAIResponse(chatId);
-        invalidateMessages();
-        setNewAIMessageId(aiMessage.id);
-      } catch {
-        setAiError('AI 응답을 받지 못했습니다. 다시 시도해주세요.');
-      } finally {
-        setIsAILoading(false);
+      if (sendError) {
+        return;
       }
+
+      await requestAIMessage();
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [chatId, invalidateMessages]
+    [chatId, invalidateMessages, requestAIMessage]
   );
 
   const clearNewAIMessage = useCallback(() => {
     setNewAIMessageId(null);
   }, []);
-
-  const retryAI = useCallback(async () => {
-    setIsAILoading(true);
-    setAiError(null);
-    try {
-      const aiMessage = await messageService.requestAIResponse(chatId);
-      invalidateMessages();
-      setNewAIMessageId(aiMessage.id);
-    } catch {
-      setAiError('AI 응답을 받지 못했습니다. 다시 시도해주세요.');
-    } finally {
-      setIsAILoading(false);
-    }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [chatId, invalidateMessages]);
 
   return {
     sendMessage,
@@ -80,6 +73,6 @@ export function useChatActions(chatId: string) {
     aiError,
     newAIMessageId,
     clearNewAIMessage,
-    retryAI,
+    retryAI: requestAIMessage,
   };
 }

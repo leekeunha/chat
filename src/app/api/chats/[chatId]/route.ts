@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { chatStore } from '@/lib/store';
 import { updateChatTitleSchema } from '@/lib/schemas';
+import { ERROR_MESSAGES } from '@/constants';
 import type { Params } from './types';
 
 // GET /api/chats/[chatId] - 채팅방 조회
@@ -9,7 +10,7 @@ export async function GET(_request: NextRequest, { params }: Params) {
   const chat = chatStore.getChat(chatId);
 
   if (!chat) {
-    return NextResponse.json({ error: '채팅방을 찾을 수 없습니다.' }, { status: 404 });
+    return NextResponse.json({ error: ERROR_MESSAGES.chatNotFound }, { status: 404 });
   }
 
   return NextResponse.json(chat);
@@ -20,7 +21,7 @@ export async function DELETE(_request: NextRequest, { params }: Params) {
   const { chatId } = await params;
 
   if (!chatStore.chatExists(chatId)) {
-    return NextResponse.json({ error: '채팅방을 찾을 수 없습니다.' }, { status: 404 });
+    return NextResponse.json({ error: ERROR_MESSAGES.chatNotFound }, { status: 404 });
   }
 
   chatStore.deleteChat(chatId);
@@ -40,7 +41,7 @@ export async function PATCH(request: NextRequest, { params }: Params) {
   const chat = chatStore.updateChatTitle(chatId, parsed.data.title);
 
   if (!chat) {
-    return NextResponse.json({ error: '채팅방을 찾을 수 없습니다.' }, { status: 404 });
+    return NextResponse.json({ error: ERROR_MESSAGES.chatNotFound }, { status: 404 });
   }
 
   return NextResponse.json(chat);

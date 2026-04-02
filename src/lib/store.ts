@@ -54,7 +54,7 @@ export const chatStore = {
 
   updateChatTitle(id: string, title: string): Chat | undefined {
     const chat = store.chats.find((c) => c.id === id);
-    if (chat) chat.title = title;
+    if (chat) { chat.title = title; }
     return chat;
   },
 
@@ -85,7 +85,7 @@ export const chatStore = {
       content,
       createdAt: new Date().toISOString(),
     };
-    if (!store.messages[chatId]) store.messages[chatId] = [];
+    if (!store.messages[chatId]) { store.messages[chatId] = []; }
     store.messages[chatId].push(message);
 
     const chat = store.chats.find((c) => c.id === chatId);

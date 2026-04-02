@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { chatStore } from '@/lib/store';
 import { sendMessageSchema } from '@/lib/schemas';
+import { ERROR_MESSAGES } from '@/constants';
 import type { Params } from '../types';
 
 // GET /api/chats/[chatId]/messages?page=1 - 메시지 목록 조회 (50개씩 페이지네이션)
@@ -8,7 +9,7 @@ export async function GET(request: NextRequest, { params }: Params) {
   const { chatId } = await params;
 
   if (!chatStore.chatExists(chatId)) {
-    return NextResponse.json({ error: '채팅방을 찾을 수 없습니다.' }, { status: 404 });
+    return NextResponse.json({ error: ERROR_MESSAGES.chatNotFound }, { status: 404 });
   }
 
   const url = new URL(request.url);
@@ -23,7 +24,7 @@ export async function POST(request: NextRequest, { params }: Params) {
   const { chatId } = await params;
 
   if (!chatStore.chatExists(chatId)) {
-    return NextResponse.json({ error: '채팅방을 찾을 수 없습니다.' }, { status: 404 });
+    return NextResponse.json({ error: ERROR_MESSAGES.chatNotFound }, { status: 404 });
   }
 
   const body = await request.json();

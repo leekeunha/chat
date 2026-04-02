@@ -6,12 +6,12 @@ export function useChatItem(chat: ChatModel) {
   const [isEditing, setIsEditing] = useState(false);
   const [editValue, setEditValue] = useState(chat.title);
   const inputRef = useRef<HTMLInputElement>(null);
-  const committedRef = useRef(false);
+  const hasSubmittedRef = useRef(false);
   const { mutate: updateTitle, isPending: isUpdating } = useUpdateChatTitle();
 
   useEffect(() => {
     if (isEditing) {
-      committedRef.current = false;
+      hasSubmittedRef.current = false;
       inputRef.current?.focus();
       inputRef.current?.select();
     }
@@ -25,8 +25,10 @@ export function useChatItem(chat: ChatModel) {
   };
 
   const handleEditSave = () => {
-    if (committedRef.current) return;
-    committedRef.current = true;
+    if (hasSubmittedRef.current) {
+      return;
+    }
+    hasSubmittedRef.current = true;
     const trimmed = editValue.trim();
     if (trimmed && trimmed !== chat.title) {
       updateTitle({ chatId: chat.id, title: trimmed });
@@ -39,7 +41,7 @@ export function useChatItem(chat: ChatModel) {
       e.preventDefault();
       handleEditSave();
     } else if (e.key === 'Escape') {
-      committedRef.current = true;
+      hasSubmittedRef.current = true;
       setIsEditing(false);
       setEditValue(chat.title);
     }

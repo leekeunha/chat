@@ -3,6 +3,26 @@ export const API_BASE = '/api';
 export const PENDING_MSG_KEY = 'pendingMessage';
 export const HOME_DRAFT_KEY = 'homeDraft';
 
+export const QUERY_KEYS = {
+  chats: ['chats'] as const,
+  messages: (chatId: string) => ['messages', chatId] as const,
+};
+
+export const ERROR_MESSAGES = {
+  sendMessage: '메시지 전송에 실패했습니다.',
+  aiResponse: 'AI 응답을 받지 못했습니다. 다시 시도해주세요.',
+  unknownError: '알 수 없는 오류',
+  requestFailed: '요청에 실패했습니다.',
+  chatNotFound: '채팅방을 찾을 수 없습니다.',
+};
+
+export const LOADING_BAR = {
+  fillTargetWidth: 85,
+  fillStartDelay: 30,
+  completeToFadeDelay: 250,
+  fadeToHiddenDelay: 600,
+};
+
 export const DUMMY_RESPONSES = [
   '안녕하세요! 저는 AI 어시스턴트입니다. 무엇을 도와드릴까요?',
   '좋은 질문이에요! 최선을 다해 답변해 드릴게요.',

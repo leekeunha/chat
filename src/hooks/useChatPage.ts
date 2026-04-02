@@ -9,7 +9,9 @@ export function useChatPage(chatId: string) {
   const { sendMessage, clearNewAIMessage, ...rest } = useChatActions(chatId);
 
   useEffect(() => {
-    if (initialSentRef.current) return;
+    if (initialSentRef.current) {
+      return;
+    }
     const pending = sessionStorage.getItem(PENDING_MSG_KEY);
     if (pending) {
       initialSentRef.current = true;
@@ -18,10 +20,13 @@ export function useChatPage(chatId: string) {
     }
   }, [sendMessage, router]);
 
-  const handleSubmit = useCallback(async (content: string) => {
-    clearNewAIMessage();
-    await sendMessage(content);
-  }, [clearNewAIMessage, sendMessage]);
+  const handleSubmit = useCallback(
+    async (content: string) => {
+      clearNewAIMessage();
+      await sendMessage(content);
+    },
+    [clearNewAIMessage, sendMessage]
+  );
 
   return { handleSubmit, ...rest };
 }

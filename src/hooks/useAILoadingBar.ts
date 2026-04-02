@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { LOADING_BAR } from '@/constants';
 
 type Phase = 'hidden' | 'filling' | 'completing' | 'fading';
 
@@ -22,14 +23,19 @@ export function useAILoadingBar(isLoading: boolean) {
       clearTimers();
       setPhase('filling');
       setWidth(0);
-      schedule(() => setWidth(85), 30);
+      schedule(() => setWidth(LOADING_BAR.fillTargetWidth), LOADING_BAR.fillStartDelay);
     } else {
-      if (phase === 'hidden') return;
+      if (phase === 'hidden') {
+        return;
+      }
       clearTimers();
       setPhase('completing');
       setWidth(100);
-      schedule(() => setPhase('fading'), 250);
-      schedule(() => { setPhase('hidden'); setWidth(0); }, 600);
+      schedule(() => setPhase('fading'), LOADING_BAR.completeToFadeDelay);
+      schedule(() => {
+        setPhase('hidden');
+        setWidth(0);
+      }, LOADING_BAR.fadeToHiddenDelay);
     }
     return clearTimers;
     // eslint-disable-next-line react-hooks/exhaustive-deps
