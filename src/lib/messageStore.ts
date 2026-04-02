@@ -7,7 +7,7 @@ if (!g._messages) {
   g._messages = {};
 }
 
-export const messageRepository = {
+export const messageStore = {
   getPage(chatId: string, page: number, limit = 50): PaginatedMessages {
     const msgs = g._messages![chatId] ?? [];
     const total = msgs.length;

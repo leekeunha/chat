@@ -7,7 +7,7 @@ if (!g._chats) {
   g._chats = [];
 }
 
-export const chatRepository = {
+export const chatStore = {
   getAll(): Chat[] {
     return [...g._chats!].sort((a, b) => {
       const aTime = a.lastMessageAt ?? a.createdAt;
