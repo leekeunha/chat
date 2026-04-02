@@ -7,8 +7,7 @@ import MessageList from '@/components/MessageList';
 import AILoadingBar from '@/components/AILoadingBar';
 import { useChatActions } from '@/hooks/useChatActions';
 import type { ChatPageProps } from './types';
-
-const PENDING_MSG_KEY = 'pendingMessage';
+import { PENDING_MSG_KEY } from '@/constants/storage';
 
 export default function ChatPage({ params }: ChatPageProps) {
   const { chatId } = use(params);

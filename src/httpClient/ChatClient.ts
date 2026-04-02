@@ -1,6 +1,5 @@
 import type { RemoteChat } from '@/models/RemoteChat';
-
-const BASE = '/api';
+import { API_BASE } from '@/constants/api';
 
 async function handleResponse<T>(res: Response): Promise<T> {
   if (!res.ok) {
@@ -12,17 +11,17 @@ async function handleResponse<T>(res: Response): Promise<T> {
 
 export class ChatClient {
   async fetchChats(): Promise<RemoteChat[]> {
-    const res = await fetch(`${BASE}/chats`);
+    const res = await fetch(`${API_BASE}/chats`);
     return handleResponse<RemoteChat[]>(res);
   }
 
   async fetchChat(chatId: string): Promise<RemoteChat> {
-    const res = await fetch(`${BASE}/chats/${chatId}`);
+    const res = await fetch(`${API_BASE}/chats/${chatId}`);
     return handleResponse<RemoteChat>(res);
   }
 
   async createChat(message: string): Promise<RemoteChat> {
-    const res = await fetch(`${BASE}/chats`, {
+    const res = await fetch(`${API_BASE}/chats`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ message }),
@@ -31,12 +30,12 @@ export class ChatClient {
   }
 
   async deleteChat(chatId: string): Promise<void> {
-    const res = await fetch(`${BASE}/chats/${chatId}`, { method: 'DELETE' });
+    const res = await fetch(`${API_BASE}/chats/${chatId}`, { method: 'DELETE' });
     return handleResponse<void>(res);
   }
 
   async updateChatTitle(chatId: string, title: string): Promise<RemoteChat> {
-    const res = await fetch(`${BASE}/chats/${chatId}`, {
+    const res = await fetch(`${API_BASE}/chats/${chatId}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ title }),

@@ -1,6 +1,5 @@
 import type { RemoteMessage, RemotePaginatedMessages } from '@/models/RemoteMessage';
-
-const BASE = '/api';
+import { API_BASE } from '@/constants/api';
 
 async function handleResponse<T>(res: Response): Promise<T> {
   if (!res.ok) {
@@ -12,12 +11,12 @@ async function handleResponse<T>(res: Response): Promise<T> {
 
 export class MessageClient {
   async fetchMessages(chatId: string, page: number): Promise<RemotePaginatedMessages> {
-    const res = await fetch(`${BASE}/chats/${chatId}/messages?page=${page}`);
+    const res = await fetch(`${API_BASE}/chats/${chatId}/messages?page=${page}`);
     return handleResponse<RemotePaginatedMessages>(res);
   }
 
   async sendMessage(chatId: string, content: string): Promise<RemoteMessage> {
-    const res = await fetch(`${BASE}/chats/${chatId}/messages`, {
+    const res = await fetch(`${API_BASE}/chats/${chatId}/messages`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ content }),
@@ -26,7 +25,7 @@ export class MessageClient {
   }
 
   async requestAIResponse(chatId: string): Promise<RemoteMessage> {
-    const res = await fetch(`${BASE}/chats/${chatId}/respond`, {
+    const res = await fetch(`${API_BASE}/chats/${chatId}/respond`, {
       method: 'POST',
     });
     return handleResponse<RemoteMessage>(res);

@@ -4,8 +4,7 @@ import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 import MessageForm from '@/components/MessageForm';
 import { useCreateChat } from '@/hooks/useCreateChat';
-
-const PENDING_MSG_KEY = 'pendingMessage';
+import { PENDING_MSG_KEY, HOME_DRAFT_KEY } from '@/constants/storage';
 
 export default function HomePage() {
   const router = useRouter();
@@ -14,14 +13,14 @@ export default function HomePage() {
   // hard navigation 후에도 홈에서 입력한 메시지 상태 유지 (sessionStorage 활용)
   const [draft, setDraft] = useState(() => {
     if (typeof window !== 'undefined') {
-      return sessionStorage.getItem('homeDraft') ?? '';
+      return sessionStorage.getItem(HOME_DRAFT_KEY) ?? '';
     }
     return '';
   });
 
   const handleValueChange = useCallback((value: string) => {
     setDraft(value);
-    sessionStorage.setItem('homeDraft', value);
+    sessionStorage.setItem(HOME_DRAFT_KEY, value);
   }, []);
 
   const handleSubmit = useCallback(
@@ -30,7 +29,7 @@ export default function HomePage() {
       // 이동 전 pendingMessage를 sessionStorage에 저장 (hard navigation 대비)
       const chat = await createChat(content);
       sessionStorage.setItem(PENDING_MSG_KEY, content);
-      sessionStorage.removeItem('homeDraft');
+      sessionStorage.removeItem(HOME_DRAFT_KEY);
       router.push(`/c/${chat.id}`);
     },
     [createChat, router]
@@ -41,7 +40,7 @@ export default function HomePage() {
     // pending message가 없으면 draft 복원
     const pending = sessionStorage.getItem(PENDING_MSG_KEY);
     if (!pending) {
-      const saved = sessionStorage.getItem('homeDraft') ?? '';
+      const saved = sessionStorage.getItem(HOME_DRAFT_KEY) ?? '';
       setDraft(saved);
     }
   }, []);
