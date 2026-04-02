@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { chatStore } from '@/lib/store';
+import { chatRepository } from '@/lib/ChatRepository';
+import { messageRepository } from '@/lib/MessageRepository';
 import { updateChatTitleSchema } from '@/lib/schemas';
 import { ERROR_MESSAGES } from '@/constants';
 import type { Params } from './types';
@@ -7,7 +8,7 @@ import type { Params } from './types';
 // GET /api/chats/[chatId] - 채팅방 조회
 export async function GET(_request: NextRequest, { params }: Params) {
   const { chatId } = await params;
-  const chat = chatStore.getChat(chatId);
+  const chat = chatRepository.findById(chatId);
 
   if (!chat) {
     return NextResponse.json({ error: ERROR_MESSAGES.chatNotFound }, { status: 404 });
@@ -20,11 +21,12 @@ export async function GET(_request: NextRequest, { params }: Params) {
 export async function DELETE(_request: NextRequest, { params }: Params) {
   const { chatId } = await params;
 
-  if (!chatStore.chatExists(chatId)) {
+  if (!chatRepository.exists(chatId)) {
     return NextResponse.json({ error: ERROR_MESSAGES.chatNotFound }, { status: 404 });
   }
 
-  chatStore.deleteChat(chatId);
+  chatRepository.delete(chatId);
+  messageRepository.deleteChat(chatId);
   return NextResponse.json({ success: true });
 }
 
@@ -38,7 +40,7 @@ export async function PATCH(request: NextRequest, { params }: Params) {
     return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
   }
 
-  const chat = chatStore.updateChatTitle(chatId, parsed.data.title);
+  const chat = chatRepository.updateTitle(chatId, parsed.data.title);
 
   if (!chat) {
     return NextResponse.json({ error: ERROR_MESSAGES.chatNotFound }, { status: 404 });
