@@ -5,8 +5,11 @@ import { ChatService } from '@/services/ChatService';
 export function useCreateChat() {
   const queryClient = useQueryClient();
 
+  const chatClient = new ChatClient();
+  const chatService = new ChatService(chatClient);
+
   return useMutation({
-    mutationFn: (message: string) => new ChatService(new ChatClient()).createChat(message),
+    mutationFn: (message: string) => chatService.createChat(message),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['chats'] });
     },

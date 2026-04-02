@@ -3,8 +3,11 @@ import { ChatClient } from '@/httpClient/ChatClient';
 import { ChatService } from '@/services/ChatService';
 
 export function useChats() {
+  const chatClient = new ChatClient();
+  const chatService = new ChatService(chatClient);
+
   return useQuery({
     queryKey: ['chats'],
-    queryFn: () => new ChatService(new ChatClient()).fetchChats(),
+    queryFn: () => chatService.fetchChats(),
   });
 }

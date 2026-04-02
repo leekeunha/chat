@@ -8,8 +8,11 @@ export function useDeleteChat() {
   const router = useRouter();
   const pathname = usePathname();
 
+  const chatClient = new ChatClient();
+  const chatService = new ChatService(chatClient);
+
   return useMutation({
-    mutationFn: (chatId: string) => new ChatService(new ChatClient()).deleteChat(chatId),
+    mutationFn: (chatId: string) => chatService.deleteChat(chatId),
     onSuccess: (_data, chatId) => {
       queryClient.invalidateQueries({ queryKey: ['chats'] });
       queryClient.removeQueries({ queryKey: ['messages', chatId] });

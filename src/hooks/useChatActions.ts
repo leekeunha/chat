@@ -6,6 +6,9 @@ import { MessageService } from '@/services/MessageService';
 export function useChatActions(chatId: string) {
   const queryClient = useQueryClient();
 
+  const messageClient = new MessageClient();
+  const messageService = new MessageService(messageClient);
+
   const [isSending, setIsSending] = useState(false);
   const [isAILoading, setIsAILoading] = useState(false);
   const [aiError, setAiError] = useState<string | null>(null);
@@ -23,7 +26,7 @@ export function useChatActions(chatId: string) {
 
       let sendError = false;
       try {
-        await new MessageService(new MessageClient()).sendMessage(chatId, content);
+        await messageService.sendMessage(chatId, content);
         invalidateMessages();
       } catch (err) {
         sendError = true;
@@ -38,7 +41,7 @@ export function useChatActions(chatId: string) {
       // AI 응답 (서버에서 2초 지연)
       setIsAILoading(true);
       try {
-        const aiMessage = await new MessageService(new MessageClient()).requestAIResponse(chatId);
+        const aiMessage = await messageService.requestAIResponse(chatId);
         invalidateMessages();
         setNewAIMessageId(aiMessage.id);
       } catch {
@@ -47,6 +50,7 @@ export function useChatActions(chatId: string) {
         setIsAILoading(false);
       }
     },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [chatId, invalidateMessages]
   );
 
@@ -58,7 +62,7 @@ export function useChatActions(chatId: string) {
     setIsAILoading(true);
     setAiError(null);
     try {
-      const aiMessage = await new MessageService(new MessageClient()).requestAIResponse(chatId);
+      const aiMessage = await messageService.requestAIResponse(chatId);
       invalidateMessages();
       setNewAIMessageId(aiMessage.id);
     } catch {
@@ -66,6 +70,7 @@ export function useChatActions(chatId: string) {
     } finally {
       setIsAILoading(false);
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [chatId, invalidateMessages]);
 
   return {

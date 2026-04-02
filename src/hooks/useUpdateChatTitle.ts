@@ -6,9 +6,12 @@ import type { ChatModel } from '@/models/ChatModel';
 export function useUpdateChatTitle() {
   const queryClient = useQueryClient();
 
+  const chatClient = new ChatClient();
+  const chatService = new ChatService(chatClient);
+
   return useMutation({
     mutationFn: ({ chatId, title }: { chatId: string; title: string }) =>
-      new ChatService(new ChatClient()).updateChatTitle(chatId, title),
+      chatService.updateChatTitle(chatId, title),
 
     // 낙관적 업데이트: API 응답을 기다리지 않고 즉시 UI에 반영
     onMutate: async ({ chatId, title }) => {

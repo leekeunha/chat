@@ -4,10 +4,12 @@ import { MessageService } from '@/services/MessageService';
 import type { PaginatedMessageModels } from '@/services/MessageService';
 
 export function useMessages(chatId: string) {
+  const messageClient = new MessageClient();
+  const messageService = new MessageService(messageClient);
+
   return useInfiniteQuery<PaginatedMessageModels>({
     queryKey: ['messages', chatId],
-    queryFn: ({ pageParam }) =>
-      new MessageService(new MessageClient()).fetchMessages(chatId, pageParam as number),
+    queryFn: ({ pageParam }) => messageService.fetchMessages(chatId, pageParam as number),
     initialPageParam: 1,
     getNextPageParam: (lastPage) => (lastPage.hasMore ? lastPage.page + 1 : undefined),
     enabled: !!chatId,
