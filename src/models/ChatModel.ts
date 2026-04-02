@@ -1,4 +1,5 @@
 import type { RemoteChat } from './RemoteChat';
+import { formatTime } from '@/lib/utils';
 
 export class ChatModel {
   private readonly _id: string;
@@ -33,6 +34,10 @@ export class ChatModel {
 
   get createdAt(): string {
     return this._createdAt;
+  }
+
+  get formattedLastMessageAt(): string | null {
+    return this._lastMessageAt ? formatTime(this._lastMessageAt) : null;
   }
 
   withTitle(title: string): ChatModel {

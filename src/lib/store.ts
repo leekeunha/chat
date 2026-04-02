@@ -1,5 +1,5 @@
 import type { Chat, Message, PaginatedMessages } from './types';
-import { DUMMY_RESPONSES } from '@/constants/dummy';
+import { DUMMY_RESPONSES } from '@/constants';
 
 // globalThis를 사용해 Next.js 라우트 간 모듈 인스턴스 분리 문제를 방지
 const g = globalThis as typeof globalThis & {

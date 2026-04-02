@@ -1,0 +1,39 @@
+import { useEffect, useRef, useState } from 'react';
+
+type Phase = 'hidden' | 'filling' | 'completing' | 'fading';
+
+export function useAILoadingBar(isLoading: boolean) {
+  const [phase, setPhase] = useState<Phase>('hidden');
+  const [width, setWidth] = useState(0);
+  const timersRef = useRef<ReturnType<typeof setTimeout>[]>([]);
+
+  const clearTimers = () => {
+    timersRef.current.forEach(clearTimeout);
+    timersRef.current = [];
+  };
+
+  const schedule = (fn: () => void, ms: number) => {
+    const id = setTimeout(fn, ms);
+    timersRef.current.push(id);
+  };
+
+  useEffect(() => {
+    if (isLoading) {
+      clearTimers();
+      setPhase('filling');
+      setWidth(0);
+      schedule(() => setWidth(85), 30);
+    } else {
+      if (phase === 'hidden') return;
+      clearTimers();
+      setPhase('completing');
+      setWidth(100);
+      schedule(() => setPhase('fading'), 250);
+      schedule(() => { setPhase('hidden'); setWidth(0); }, 600);
+    }
+    return clearTimers;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isLoading]);
+
+  return { phase, width };
+}

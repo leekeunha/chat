@@ -1,3 +1,8 @@
+export const API_BASE = '/api';
+
+export const PENDING_MSG_KEY = 'pendingMessage';
+export const HOME_DRAFT_KEY = 'homeDraft';
+
 export const DUMMY_RESPONSES = [
   '안녕하세요! 저는 AI 어시스턴트입니다. 무엇을 도와드릴까요?',
   '좋은 질문이에요! 최선을 다해 답변해 드릴게요.',

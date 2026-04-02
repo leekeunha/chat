@@ -1,5 +1,5 @@
 import type { RemoteMessage, RemotePaginatedMessages } from '@/models/RemoteMessage';
-import { API_BASE } from '@/constants/api';
+import { API_BASE } from '@/constants';
 
 async function handleResponse<T>(res: Response): Promise<T> {
   if (!res.ok) {

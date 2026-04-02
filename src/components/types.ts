@@ -6,8 +6,6 @@ export interface AILoadingBarProps {
   isLoading: boolean;
 }
 
-export type Phase = 'hidden' | 'filling' | 'completing' | 'fading';
-
 // FadeInText
 export interface FadeInTextProps {
   text: string;

@@ -1,4 +1,5 @@
 import type { RemoteMessage } from './RemoteMessage';
+import { formatTime } from '@/lib/utils';
 
 export class MessageModel {
   private readonly _id: string;
@@ -33,5 +34,13 @@ export class MessageModel {
 
   get createdAt(): string {
     return this._createdAt;
+  }
+
+  get formattedCreatedAt(): string {
+    return formatTime(this._createdAt);
+  }
+
+  get isUser(): boolean {
+    return this._role === 'user';
   }
 }

@@ -1,10 +1,8 @@
 'use client';
 
-import { useEffect, useRef, useCallback, useMemo } from 'react';
-import { useMessages } from '@/hooks/useMessages';
 import MessageItem from './MessageItem';
 import { formatDate } from '@/lib/utils';
-import type { MessageModel } from '@/models/MessageModel';
+import { useMessageList } from '@/hooks/useMessageList';
 import type { MessageListProps } from './types';
 
 export default function MessageList({
@@ -14,69 +12,8 @@ export default function MessageList({
   newAIMessageId,
   onRetry,
 }: MessageListProps) {
-  const { data, isLoading, fetchNextPage, hasNextPage, isFetchingNextPage } =
-    useMessages(chatId);
-
-  // 페이지 순서 역전: 최신 페이지(page1)가 하단, 오래된 페이지가 상단
-  const allMessages: MessageModel[] = useMemo(
-    () => (data ? [...data.pages].reverse().flatMap((page) => page.messages) : []),
-    [data]
-  );
-
-  const scrollContainerRef = useRef<HTMLDivElement>(null);
-  const prevScrollHeightRef = useRef<number>(0);
-  const isFirstLoadRef = useRef(true);
-  const topSentinelRef = useRef<HTMLDivElement>(null);
-
-  // 새 메시지 또는 초기 로드 시 스크롤 최하단 이동
-  useEffect(() => {
-    if (!scrollContainerRef.current) return;
-    const container = scrollContainerRef.current;
-
-    if (isFirstLoadRef.current && !isLoading) {
-      container.scrollTop = container.scrollHeight;
-      isFirstLoadRef.current = false;
-    } else if (!isFetchingNextPage && !isFirstLoadRef.current) {
-      container.scrollTo({ top: container.scrollHeight, behavior: 'smooth' });
-    }
-  }, [allMessages.length, isLoading, isFetchingNextPage, isAILoading]);
-
-  // 이전 메시지 로드 시 스크롤 위치 복원
-  useEffect(() => {
-    if (
-      !isFetchingNextPage &&
-      prevScrollHeightRef.current > 0 &&
-      scrollContainerRef.current
-    ) {
-      const diff =
-        scrollContainerRef.current.scrollHeight - prevScrollHeightRef.current;
-      scrollContainerRef.current.scrollTop += diff;
-      prevScrollHeightRef.current = 0;
-    }
-  }, [isFetchingNextPage]);
-
-  // 스크롤 최상단 감지 (IntersectionObserver)
-  const handleFetchMore = useCallback(() => {
-    if (hasNextPage && !isFetchingNextPage && scrollContainerRef.current) {
-      prevScrollHeightRef.current = scrollContainerRef.current.scrollHeight;
-      fetchNextPage();
-    }
-  }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
-
-  useEffect(() => {
-    const sentinel = topSentinelRef.current;
-    if (!sentinel) return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries[0].isIntersecting) handleFetchMore();
-      },
-      { threshold: 0.1 }
-    );
-
-    observer.observe(sentinel);
-    return () => observer.disconnect();
-  }, [handleFetchMore]);
+  const { allMessages, isLoading, isFetchingNextPage, scrollContainerRef, topSentinelRef } =
+    useMessageList(chatId, isAILoading);
 
   if (isLoading) {
     return (
@@ -88,17 +25,14 @@ export default function MessageList({
 
   return (
     <div ref={scrollContainerRef} className="flex-1 overflow-y-auto px-6 py-4">
-      {/* 스크롤 최상단 감지 sentinel */}
       <div ref={topSentinelRef} className="h-1" />
 
-      {/* 이전 메시지 로딩 인디케이터 */}
       {isFetchingNextPage && (
         <div className="flex justify-center py-3">
           <LoadingDots size="sm" />
         </div>
       )}
 
-      {/* 메시지 목록 */}
       {allMessages.map((message, index) => {
         const currentDate = message.createdAt.slice(0, 10);
         const prevDate = index > 0 ? allMessages[index - 1].createdAt.slice(0, 10) : null;
@@ -114,23 +48,16 @@ export default function MessageList({
                 <div className="flex-1 h-px bg-gray-200" />
               </div>
             )}
-            <MessageItem
-              message={message}
-              isNew={message.id === newAIMessageId}
-            />
+            <MessageItem message={message} isNew={message.id === newAIMessageId} />
           </div>
         );
       })}
 
-      {/* AI 응답 에러 */}
       {aiError && (
         <div className="flex justify-start mb-4">
           <div className="bg-red-50 border border-red-200 rounded-2xl rounded-bl-sm px-4 py-3 text-sm text-red-600 flex items-center gap-3">
             <span>{aiError}</span>
-            <button
-              onClick={onRetry}
-              className="text-xs text-red-500 underline hover:text-red-700"
-            >
+            <button onClick={onRetry} className="text-xs text-red-500 underline hover:text-red-700">
               재시도
             </button>
           </div>
