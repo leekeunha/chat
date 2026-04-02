@@ -57,14 +57,13 @@ export default function AILoadingBar({ isLoading }: AILoadingBarProps) {
         className="h-full bg-indigo-500 rounded-r-full"
         style={{
           width: `${width}%`,
+          opacity: phase === 'fading' ? 0 : 1,
           transition:
             phase === 'filling'
               ? 'width 1.9s cubic-bezier(0.1, 0.4, 0.2, 1)'
+              : phase === 'fading'
+              ? 'opacity 0.35s ease-out'
               : 'width 0.2s ease-in',
-          opacity: phase === 'fading' ? 0 : 1,
-          transitionProperty:
-            phase === 'fading' ? 'opacity' : 'width',
-          ...(phase === 'fading' && { transition: 'opacity 0.35s ease-out' }),
         }}
       />
     </div>
