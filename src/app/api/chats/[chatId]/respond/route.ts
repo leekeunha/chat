@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { chatRepository } from '@/lib/ChatRepository';
-import { messageRepository } from '@/lib/MessageRepository';
+import { chatStore } from '@/lib/chatStore';
+import { messageStore } from '@/lib/messageStore';
 import { ERROR_MESSAGES, DUMMY_RESPONSES } from '@/constants';
 import type { Params } from '../types';
 
@@ -8,15 +8,15 @@ import type { Params } from '../types';
 export async function POST(_request: NextRequest, { params }: Params) {
   const { chatId } = await params;
 
-  if (!chatRepository.exists(chatId)) {
+  if (!chatStore.exists(chatId)) {
     return NextResponse.json({ error: ERROR_MESSAGES.chatNotFound }, { status: 404 });
   }
 
   await new Promise((resolve) => setTimeout(resolve, 2000));
 
   const response = DUMMY_RESPONSES[Math.floor(Math.random() * DUMMY_RESPONSES.length)];
-  const message = messageRepository.add(chatId, 'assistant', response);
-  chatRepository.updateLastMessage(chatId, message.content, message.createdAt);
+  const message = messageStore.add(chatId, 'assistant', response);
+  chatStore.updateLastMessage(chatId, message.content, message.createdAt);
 
   return NextResponse.json(message, { status: 201 });
 }

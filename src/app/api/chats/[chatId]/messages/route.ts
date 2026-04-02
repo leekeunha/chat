@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { chatRepository } from '@/lib/ChatRepository';
-import { messageRepository } from '@/lib/MessageRepository';
+import { chatStore } from '@/lib/chatStore';
+import { messageStore } from '@/lib/messageStore';
 import { sendMessageSchema } from '@/lib/schemas';
 import { ERROR_MESSAGES } from '@/constants';
 import type { Params } from '../types';
@@ -9,14 +9,14 @@ import type { Params } from '../types';
 export async function GET(request: NextRequest, { params }: Params) {
   const { chatId } = await params;
 
-  if (!chatRepository.exists(chatId)) {
+  if (!chatStore.exists(chatId)) {
     return NextResponse.json({ error: ERROR_MESSAGES.chatNotFound }, { status: 404 });
   }
 
   const url = new URL(request.url);
   const page = Math.max(1, Number(url.searchParams.get('page') ?? '1'));
 
-  const result = messageRepository.getPage(chatId, page, 50);
+  const result = messageStore.getPage(chatId, page, 50);
   return NextResponse.json(result);
 }
 
@@ -24,7 +24,7 @@ export async function GET(request: NextRequest, { params }: Params) {
 export async function POST(request: NextRequest, { params }: Params) {
   const { chatId } = await params;
 
-  if (!chatRepository.exists(chatId)) {
+  if (!chatStore.exists(chatId)) {
     return NextResponse.json({ error: ERROR_MESSAGES.chatNotFound }, { status: 404 });
   }
 
@@ -35,7 +35,7 @@ export async function POST(request: NextRequest, { params }: Params) {
     return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
   }
 
-  const message = messageRepository.add(chatId, 'user', parsed.data.content);
-  chatRepository.updateLastMessage(chatId, message.content, message.createdAt);
+  const message = messageStore.add(chatId, 'user', parsed.data.content);
+  chatStore.updateLastMessage(chatId, message.content, message.createdAt);
   return NextResponse.json(message, { status: 201 });
 }

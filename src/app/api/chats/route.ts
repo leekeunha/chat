@@ -1,10 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { chatRepository } from '@/lib/ChatRepository';
+import { chatStore } from '@/lib/chatStore';
 import { createChatSchema } from '@/lib/schemas';
 
 // GET /api/chats - 채팅방 목록 조회
 export async function GET() {
-  const chats = chatRepository.getAll();
+  const chats = chatStore.getAll();
   return NextResponse.json(chats);
 }
 
@@ -17,6 +17,6 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
   }
 
-  const chat = chatRepository.create(parsed.data.message);
+  const chat = chatStore.create(parsed.data.message);
   return NextResponse.json(chat, { status: 201 });
 }
