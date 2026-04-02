@@ -1,6 +1,8 @@
 'use client';
 
 import MessageItem from './MessageItem';
+import DateSeparator from './DateSeparator';
+import AIErrorMessage from './AIErrorMessage';
 import LoadingDots from './LoadingDots';
 import { useMessageList } from '@/hooks/useMessageList';
 import type { MessageListProps } from './types';
@@ -35,27 +37,12 @@ export default function MessageList({
 
       {messagesWithSeparators.map(({ message, showDateSeparator, dateLabel }) => (
         <div key={message.id}>
-          {showDateSeparator && (
-            <div className="flex items-center gap-3 my-4">
-              <div className="flex-1 h-px bg-gray-200" />
-              <span className="text-xs text-gray-400 flex-shrink-0">{dateLabel}</span>
-              <div className="flex-1 h-px bg-gray-200" />
-            </div>
-          )}
+          {showDateSeparator && <DateSeparator label={dateLabel} />}
           <MessageItem message={message} isNew={message.id === newAIMessageId} />
         </div>
       ))}
 
-      {aiError && (
-        <div className="flex justify-start mb-4">
-          <div className="bg-red-50 border border-red-200 rounded-2xl rounded-bl-sm px-4 py-3 text-sm text-red-600 flex items-center gap-3">
-            <span>{aiError}</span>
-            <button onClick={onRetry} className="text-xs text-red-500 underline hover:text-red-700">
-              재시도
-            </button>
-          </div>
-        </div>
-      )}
+      {aiError && <AIErrorMessage message={aiError} onRetry={onRetry} />}
     </div>
   );
 }
