@@ -1,78 +1,72 @@
-import { useState } from 'react';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { sendMessage, requestAIResponse } from '@/lib/apiClient';
+import { useState, useCallback } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
+import { sendMessage as sendMessageAPI, requestAIResponse } from '@/lib/apiClient';
 import type { Message } from '@/lib/types';
-
-interface ChatActionsState {
-  isAILoading: boolean;
-  aiError: string | null;
-  newAIMessageId: string | null;
-}
 
 export function useChatActions(chatId: string) {
   const queryClient = useQueryClient();
-  const [state, setState] = useState<ChatActionsState>({
-    isAILoading: false,
-    aiError: null,
-    newAIMessageId: null,
-  });
 
-  const sendMutation = useMutation({
-    mutationFn: (content: string) => sendMessage(chatId, content),
-    onSuccess: async () => {
-      // 사용자 메시지 반영
-      await queryClient.invalidateQueries({ queryKey: ['messages', chatId] });
-      await queryClient.invalidateQueries({ queryKey: ['chats'] });
+  const [isSending, setIsSending] = useState(false);
+  const [isAILoading, setIsAILoading] = useState(false);
+  const [aiError, setAiError] = useState<string | null>(null);
+  const [newAIMessageId, setNewAIMessageId] = useState<string | null>(null);
 
-      // AI 응답 요청 (2초 지연은 서버에서 처리)
-      setState((s) => ({ ...s, isAILoading: true, aiError: null }));
+  const invalidateMessages = useCallback(() => {
+    queryClient.invalidateQueries({ queryKey: ['messages', chatId] });
+    queryClient.invalidateQueries({ queryKey: ['chats'] });
+  }, [chatId, queryClient]);
+
+  const sendMessage = useCallback(
+    async (content: string) => {
+      setIsSending(true);
+      setAiError(null);
+
+      try {
+        await sendMessageAPI(chatId, content);
+        invalidateMessages();
+      } finally {
+        setIsSending(false);
+      }
+
+      // AI 응답 (서버에서 2초 지연)
+      setIsAILoading(true);
       try {
         const aiMessage: Message = await requestAIResponse(chatId);
-        await queryClient.invalidateQueries({ queryKey: ['messages', chatId] });
-        await queryClient.invalidateQueries({ queryKey: ['chats'] });
-        setState((s) => ({
-          ...s,
-          isAILoading: false,
-          newAIMessageId: aiMessage.id,
-        }));
+        invalidateMessages();
+        setNewAIMessageId(aiMessage.id);
       } catch {
-        setState((s) => ({
-          ...s,
-          isAILoading: false,
-          aiError: 'AI 응답을 받지 못했습니다. 다시 시도해주세요.',
-        }));
+        setAiError('AI 응답을 받지 못했습니다. 다시 시도해주세요.');
+      } finally {
+        setIsAILoading(false);
       }
     },
-  });
+    [chatId, invalidateMessages]
+  );
 
-  const clearNewAIMessage = () => {
-    setState((s) => ({ ...s, newAIMessageId: null }));
-  };
+  const clearNewAIMessage = useCallback(() => {
+    setNewAIMessageId(null);
+  }, []);
 
-  const retryAI = async () => {
-    setState((s) => ({ ...s, isAILoading: true, aiError: null }));
+  const retryAI = useCallback(async () => {
+    setIsAILoading(true);
+    setAiError(null);
     try {
       const aiMessage: Message = await requestAIResponse(chatId);
-      await queryClient.invalidateQueries({ queryKey: ['messages', chatId] });
-      await queryClient.invalidateQueries({ queryKey: ['chats'] });
-      setState((s) => ({
-        ...s,
-        isAILoading: false,
-        newAIMessageId: aiMessage.id,
-      }));
+      invalidateMessages();
+      setNewAIMessageId(aiMessage.id);
     } catch {
-      setState((s) => ({
-        ...s,
-        isAILoading: false,
-        aiError: 'AI 응답을 받지 못했습니다. 다시 시도해주세요.',
-      }));
+      setAiError('AI 응답을 받지 못했습니다. 다시 시도해주세요.');
+    } finally {
+      setIsAILoading(false);
     }
-  };
+  }, [chatId, invalidateMessages]);
 
   return {
-    sendMessage: sendMutation.mutateAsync,
-    isSending: sendMutation.isPending,
-    ...state,
+    sendMessage,
+    isSending,
+    isAILoading,
+    aiError,
+    newAIMessageId,
     clearNewAIMessage,
     retryAI,
   };
