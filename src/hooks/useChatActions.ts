@@ -21,12 +21,19 @@ export function useChatActions(chatId: string) {
       setIsSending(true);
       setAiError(null);
 
+      let sendError = false;
       try {
         await sendMessageAPI(chatId, content);
         invalidateMessages();
+      } catch (err) {
+        sendError = true;
+        const msg = err instanceof Error ? err.message : '메시지 전송에 실패했습니다.';
+        setAiError(msg);
       } finally {
         setIsSending(false);
       }
+
+      if (sendError) return;
 
       // AI 응답 (서버에서 2초 지연)
       setIsAILoading(true);

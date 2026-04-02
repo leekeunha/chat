@@ -40,7 +40,7 @@ export const chatStore = {
   },
 
   createChat(firstMessage: string): Chat {
-    const id = crypto.randomUUID();
+    const id = crypto.randomUUID().toString();
     const title =
       firstMessage.length > 30
         ? firstMessage.slice(0, 30) + '...'

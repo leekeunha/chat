@@ -6,7 +6,7 @@ import { messageFormSchema, type MessageFormValues } from '@/lib/schemas';
 import { useEffect, useRef, useImperativeHandle, forwardRef } from 'react';
 
 interface MessageFormProps {
-  onSubmit: (content: string) => void;
+  onSubmit: (content: string) => void | Promise<void>;
   disabled?: boolean;
   initialValue?: string;
   onValueChange?: (value: string) => void;
@@ -59,8 +59,8 @@ const MessageForm = forwardRef<MessageFormHandle, MessageFormProps>(
     }, [content, onValueChange]);
 
     const handleFormSubmit = handleSubmit(async (data) => {
-      onSubmit(data.content);
       reset({ content: '' });
+      await onSubmit(data.content);
     });
 
     const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
