@@ -29,7 +29,7 @@ export default function MessageItem({ message, isNew = false }: MessageItemProps
             <FadeInText
               text={message.content}
               animate={isNew}
-              wordDelay={60}
+              wordDelay={120}
             />
           )}
         </div>
