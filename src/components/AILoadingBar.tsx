@@ -3,6 +3,14 @@
 import { useAILoadingBar } from '@/hooks/useAILoadingBar';
 import type { AILoadingBarProps } from './types';
 
+type Phase = 'hidden' | 'filling' | 'completing' | 'fading';
+
+function getTransition(phase: Phase): string {
+  if (phase === 'filling') return 'width 1.9s cubic-bezier(0.1, 0.4, 0.2, 1)';
+  if (phase === 'fading') return 'opacity 0.35s ease-out';
+  return 'width 0.2s ease-in';
+}
+
 export default function AILoadingBar({ isLoading }: AILoadingBarProps) {
   const { phase, width } = useAILoadingBar(isLoading);
 
@@ -15,12 +23,7 @@ export default function AILoadingBar({ isLoading }: AILoadingBarProps) {
         style={{
           width: `${width}%`,
           opacity: phase === 'fading' ? 0 : 1,
-          transition:
-            phase === 'filling'
-              ? 'width 1.9s cubic-bezier(0.1, 0.4, 0.2, 1)'
-              : phase === 'fading'
-              ? 'opacity 0.35s ease-out'
-              : 'width 0.2s ease-in',
+          transition: getTransition(phase),
         }}
       />
     </div>
