@@ -71,11 +71,13 @@ function ChatItem({ chat, isActive, isDeleting, onDelete }: ChatItemProps) {
   const [isEditing, setIsEditing] = useState(false);
   const [editValue, setEditValue] = useState(chat.title);
   const inputRef = useRef<HTMLInputElement>(null);
+  const committedRef = useRef(false); // blur 이중 호출 방지
   const { mutate: updateTitle, isPending: isUpdating } = useUpdateChatTitle();
 
   // 편집 모드 진입 시 input에 포커스
   useEffect(() => {
     if (isEditing) {
+      committedRef.current = false;
       inputRef.current?.focus();
       inputRef.current?.select();
     }
@@ -89,6 +91,10 @@ function ChatItem({ chat, isActive, isDeleting, onDelete }: ChatItemProps) {
   };
 
   const handleEditSave = () => {
+    // Enter → input unmount → blur 순서로 두 번 호출되는 것을 방지
+    if (committedRef.current) return;
+    committedRef.current = true;
+
     const trimmed = editValue.trim();
     if (trimmed && trimmed !== chat.title) {
       updateTitle({ chatId: chat.id, title: trimmed });
@@ -101,6 +107,7 @@ function ChatItem({ chat, isActive, isDeleting, onDelete }: ChatItemProps) {
       e.preventDefault();
       handleEditSave();
     } else if (e.key === 'Escape') {
+      committedRef.current = true; // blur가 save를 트리거하지 않도록
       setIsEditing(false);
       setEditValue(chat.title);
     }
