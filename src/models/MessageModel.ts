@@ -2,45 +2,45 @@ import type { RemoteMessage } from './RemoteMessage';
 import { formatTime } from '@/lib/utils';
 
 export class MessageModel {
-  private readonly _id: string;
-  private readonly _chatId: string;
-  private readonly _role: 'user' | 'assistant';
-  private readonly _content: string;
-  private readonly _createdAt: string;
+  readonly #id: string;
+  readonly #chatId: string;
+  readonly #role: 'user' | 'assistant';
+  readonly #content: string;
+  readonly #createdAt: string;
 
   constructor(data: RemoteMessage) {
-    this._id = data.id;
-    this._chatId = data.chatId;
-    this._role = data.role;
-    this._content = data.content;
-    this._createdAt = data.createdAt;
+    this.#id = data.id;
+    this.#chatId = data.chatId;
+    this.#role = data.role;
+    this.#content = data.content;
+    this.#createdAt = data.createdAt;
   }
 
   get id(): string {
-    return this._id;
+    return this.#id;
   }
 
   get chatId(): string {
-    return this._chatId;
+    return this.#chatId;
   }
 
   get role(): 'user' | 'assistant' {
-    return this._role;
+    return this.#role;
   }
 
   get content(): string {
-    return this._content;
+    return this.#content;
   }
 
   get createdAt(): string {
-    return this._createdAt;
+    return this.#createdAt;
   }
 
   get formattedCreatedAt(): string {
-    return formatTime(this._createdAt);
+    return formatTime(this.#createdAt);
   }
 
   get isUser(): boolean {
-    return this._role === 'user';
+    return this.#role === 'user';
   }
 }
