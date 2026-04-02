@@ -1,8 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { chatStore } from '@/lib/store';
 import { sendMessageSchema } from '@/lib/schemas';
-
-type Params = { params: Promise<{ chatId: string }> };
+import type { Params } from '../types';
 
 // GET /api/chats/[chatId]/messages?page=1 - 메시지 목록 조회 (50개씩 페이지네이션)
 export async function GET(request: NextRequest, { params }: Params) {

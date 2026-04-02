@@ -1,12 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-
-interface AILoadingBarProps {
-  isLoading: boolean;
-}
-
-type Phase = 'hidden' | 'filling' | 'completing' | 'fading';
+import type { AILoadingBarProps, Phase } from './types';
 
 export default function AILoadingBar({ isLoading }: AILoadingBarProps) {
   const [phase, setPhase] = useState<Phase>('hidden');

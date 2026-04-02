@@ -6,12 +6,9 @@ import MessageForm, { type MessageFormHandle } from '@/components/MessageForm';
 import MessageList from '@/components/MessageList';
 import AILoadingBar from '@/components/AILoadingBar';
 import { useChatActions } from '@/hooks/useChatActions';
+import type { ChatPageProps } from './types';
 
 const PENDING_MSG_KEY = 'pendingMessage';
-
-interface ChatPageProps {
-  params: Promise<{ chatId: string }>;
-}
 
 export default function ChatPage({ params }: ChatPageProps) {
   const { chatId } = use(params);

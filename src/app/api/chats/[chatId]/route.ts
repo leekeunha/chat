@@ -1,8 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { chatStore } from '@/lib/store';
 import { updateChatTitleSchema } from '@/lib/schemas';
-
-type Params = { params: Promise<{ chatId: string }> };
+import type { Params } from './types';
 
 // GET /api/chats/[chatId] - 채팅방 조회
 export async function GET(_request: NextRequest, { params }: Params) {

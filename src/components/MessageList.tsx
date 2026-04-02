@@ -5,14 +5,7 @@ import { useMessages } from '@/hooks/useMessages';
 import MessageItem from './MessageItem';
 import { formatDate } from '@/lib/utils';
 import type { Message } from '@/lib/types';
-
-interface MessageListProps {
-  chatId: string;
-  isAILoading: boolean;
-  aiError: string | null;
-  newAIMessageId: string | null;
-  onRetry: () => void;
-}
+import type { MessageListProps } from './types';
 
 export default function MessageList({
   chatId,

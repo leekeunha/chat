@@ -1,15 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-
-interface FadeInTextProps {
-  text: string;
-  /** true일 때만 순차 애니메이션 재생, false면 즉시 전체 표시 */
-  animate: boolean;
-  /** 단어 간 딜레이 (ms) */
-  wordDelay?: number;
-  onComplete?: () => void;
-}
+import type { FadeInTextProps } from './types';
 
 export default function FadeInText({
   text,

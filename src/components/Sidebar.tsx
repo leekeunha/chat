@@ -8,7 +8,7 @@ import { useChats } from '@/hooks/useChats';
 import { useDeleteChat } from '@/hooks/useDeleteChat';
 import { useUpdateChatTitle } from '@/hooks/useUpdateChatTitle';
 import { formatTime } from '@/lib/utils';
-import type { Chat } from '@/lib/types';
+import type { ChatItemProps } from './types';
 
 export default function Sidebar() {
   const { data: chats = [], isLoading } = useChats();
@@ -58,13 +58,6 @@ export default function Sidebar() {
       </div>
     </aside>
   );
-}
-
-interface ChatItemProps {
-  chat: Chat;
-  isActive: boolean;
-  isDeleting: boolean;
-  onDelete: (e: React.MouseEvent, chatId: string) => void;
 }
 
 function ChatItem({ chat, isActive, isDeleting, onDelete }: ChatItemProps) {

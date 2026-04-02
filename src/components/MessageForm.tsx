@@ -4,18 +4,9 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { messageFormSchema, type MessageFormValues } from '@/lib/schemas';
 import { useEffect, useRef, useImperativeHandle, forwardRef } from 'react';
+import type { MessageFormProps, MessageFormHandle } from './types';
 
-interface MessageFormProps {
-  onSubmit: (content: string) => void | Promise<void>;
-  disabled?: boolean;
-  initialValue?: string;
-  onValueChange?: (value: string) => void;
-  placeholder?: string;
-}
-
-export interface MessageFormHandle {
-  focus: () => void;
-}
+export type { MessageFormHandle };
 
 const MessageForm = forwardRef<MessageFormHandle, MessageFormProps>(
   function MessageForm(

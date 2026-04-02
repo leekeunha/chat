@@ -1,12 +1,6 @@
 import { formatTime } from '@/lib/utils';
-import type { Message } from '@/lib/types';
 import FadeInText from './FadeInText';
-
-interface MessageItemProps {
-  message: Message;
-  /** AI 응답 중 새로 받은 메시지면 true → 순차 페이드인 애니메이션 */
-  isNew?: boolean;
-}
+import type { MessageItemProps } from './types';
 
 export default function MessageItem({ message, isNew = false }: MessageItemProps) {
   const isUser = message.role === 'user';
