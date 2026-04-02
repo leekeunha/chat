@@ -45,6 +45,11 @@ export interface MessageListProps {
   onRetry: () => void;
 }
 
+// LoadingDots
+export interface LoadingDotsProps {
+  size: 'sm' | 'md';
+}
+
 // Sidebar
 export interface ChatItemProps {
   chat: ChatModel;

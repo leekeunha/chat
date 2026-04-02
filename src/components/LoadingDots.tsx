@@ -1,6 +1,4 @@
-interface LoadingDotsProps {
-  size: 'sm' | 'md';
-}
+import type { LoadingDotsProps } from './types';
 
 export default function LoadingDots({ size }: LoadingDotsProps) {
   const dotClass =
