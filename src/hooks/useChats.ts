@@ -1,9 +1,10 @@
 import { useQuery } from '@tanstack/react-query';
-import { fetchChats } from '@/lib/apiClient';
+import { ChatClient } from '@/httpClient/ChatClient';
+import { ChatService } from '@/services/ChatService';
 
 export function useChats() {
   return useQuery({
     queryKey: ['chats'],
-    queryFn: fetchChats,
+    queryFn: () => new ChatService(new ChatClient()).fetchChats(),
   });
 }

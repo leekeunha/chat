@@ -1,5 +1,5 @@
-import type { Message } from '@/lib/types';
-import type { Chat } from '@/lib/types';
+import type { MessageModel } from '@/models/MessageModel';
+import type { ChatModel } from '@/models/ChatModel';
 
 // AILoadingBar
 export interface AILoadingBarProps {
@@ -33,7 +33,7 @@ export interface MessageFormHandle {
 
 // MessageItem
 export interface MessageItemProps {
-  message: Message;
+  message: MessageModel;
   /** AI 응답 중 새로 받은 메시지면 true → 순차 페이드인 애니메이션 */
   isNew?: boolean;
 }
@@ -49,7 +49,7 @@ export interface MessageListProps {
 
 // Sidebar
 export interface ChatItemProps {
-  chat: Chat;
+  chat: ChatModel;
   isActive: boolean;
   isDeleting: boolean;
   onDelete: (e: React.MouseEvent, chatId: string) => void;

@@ -4,7 +4,7 @@ import { useEffect, useRef, useCallback, useMemo } from 'react';
 import { useMessages } from '@/hooks/useMessages';
 import MessageItem from './MessageItem';
 import { formatDate } from '@/lib/utils';
-import type { Message } from '@/lib/types';
+import type { MessageModel } from '@/models/MessageModel';
 import type { MessageListProps } from './types';
 
 export default function MessageList({
@@ -18,7 +18,7 @@ export default function MessageList({
     useMessages(chatId);
 
   // 페이지 순서 역전: 최신 페이지(page1)가 하단, 오래된 페이지가 상단
-  const allMessages: Message[] = useMemo(
+  const allMessages: MessageModel[] = useMemo(
     () => (data ? [...data.pages].reverse().flatMap((page) => page.messages) : []),
     [data]
   );

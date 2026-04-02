@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRouter, usePathname } from 'next/navigation';
-import { deleteChat } from '@/lib/apiClient';
+import { ChatClient } from '@/httpClient/ChatClient';
+import { ChatService } from '@/services/ChatService';
 
 export function useDeleteChat() {
   const queryClient = useQueryClient();
@@ -8,7 +9,7 @@ export function useDeleteChat() {
   const pathname = usePathname();
 
   return useMutation({
-    mutationFn: (chatId: string) => deleteChat(chatId),
+    mutationFn: (chatId: string) => new ChatService(new ChatClient()).deleteChat(chatId),
     onSuccess: (_data, chatId) => {
       queryClient.invalidateQueries({ queryKey: ['chats'] });
       queryClient.removeQueries({ queryKey: ['messages', chatId] });

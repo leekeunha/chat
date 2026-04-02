@@ -1,11 +1,13 @@
 import { useInfiniteQuery } from '@tanstack/react-query';
-import { fetchMessages } from '@/lib/apiClient';
-import type { PaginatedMessages } from '@/lib/types';
+import { MessageClient } from '@/httpClient/MessageClient';
+import { MessageService } from '@/services/MessageService';
+import type { PaginatedMessageModels } from '@/services/MessageService';
 
 export function useMessages(chatId: string) {
-  return useInfiniteQuery<PaginatedMessages>({
+  return useInfiniteQuery<PaginatedMessageModels>({
     queryKey: ['messages', chatId],
-    queryFn: ({ pageParam }) => fetchMessages(chatId, pageParam as number),
+    queryFn: ({ pageParam }) =>
+      new MessageService(new MessageClient()).fetchMessages(chatId, pageParam as number),
     initialPageParam: 1,
     getNextPageParam: (lastPage) => (lastPage.hasMore ? lastPage.page + 1 : undefined),
     enabled: !!chatId,

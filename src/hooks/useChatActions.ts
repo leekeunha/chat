@@ -1,7 +1,7 @@
 import { useState, useCallback } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { sendMessage as sendMessageAPI, requestAIResponse } from '@/lib/apiClient';
-import type { Message } from '@/lib/types';
+import { MessageClient } from '@/httpClient/MessageClient';
+import { MessageService } from '@/services/MessageService';
 
 export function useChatActions(chatId: string) {
   const queryClient = useQueryClient();
@@ -23,7 +23,7 @@ export function useChatActions(chatId: string) {
 
       let sendError = false;
       try {
-        await sendMessageAPI(chatId, content);
+        await new MessageService(new MessageClient()).sendMessage(chatId, content);
         invalidateMessages();
       } catch (err) {
         sendError = true;
@@ -38,7 +38,7 @@ export function useChatActions(chatId: string) {
       // AI 응답 (서버에서 2초 지연)
       setIsAILoading(true);
       try {
-        const aiMessage: Message = await requestAIResponse(chatId);
+        const aiMessage = await new MessageService(new MessageClient()).requestAIResponse(chatId);
         invalidateMessages();
         setNewAIMessageId(aiMessage.id);
       } catch {
@@ -58,7 +58,7 @@ export function useChatActions(chatId: string) {
     setIsAILoading(true);
     setAiError(null);
     try {
-      const aiMessage: Message = await requestAIResponse(chatId);
+      const aiMessage = await new MessageService(new MessageClient()).requestAIResponse(chatId);
       invalidateMessages();
       setNewAIMessageId(aiMessage.id);
     } catch {
