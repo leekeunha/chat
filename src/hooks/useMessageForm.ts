@@ -9,6 +9,7 @@ export function useMessageForm(
   { onSubmit, disabled = false, initialValue, onValueChange }: MessageFormProps
 ) {
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
+  const prevInitialValueRef = useRef(initialValue);
 
   const {
     register,
@@ -29,7 +30,8 @@ export function useMessageForm(
   }));
 
   useEffect(() => {
-    if (initialValue !== undefined) {
+    if (initialValue !== undefined && initialValue !== prevInitialValueRef.current) {
+      prevInitialValueRef.current = initialValue;
       setValue('content', initialValue);
     }
   }, [initialValue, setValue]);
