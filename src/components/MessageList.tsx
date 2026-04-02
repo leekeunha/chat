@@ -3,6 +3,7 @@
 import { useEffect, useRef, useCallback, useMemo } from 'react';
 import { useMessages } from '@/hooks/useMessages';
 import MessageItem from './MessageItem';
+import { formatDate } from '@/lib/utils';
 import type { Message } from '@/lib/types';
 
 interface MessageListProps {
@@ -105,13 +106,28 @@ export default function MessageList({
       )}
 
       {/* 메시지 목록 */}
-      {allMessages.map((message) => (
-        <MessageItem
-          key={message.id}
-          message={message}
-          isNew={message.id === newAIMessageId}
-        />
-      ))}
+      {allMessages.map((message, index) => {
+        const currentDate = message.createdAt.slice(0, 10);
+        const prevDate = index > 0 ? allMessages[index - 1].createdAt.slice(0, 10) : null;
+        const showDateSeparator = currentDate !== prevDate;
+        return (
+          <div key={message.id}>
+            {showDateSeparator && (
+              <div className="flex items-center gap-3 my-4">
+                <div className="flex-1 h-px bg-gray-200" />
+                <span className="text-xs text-gray-400 flex-shrink-0">
+                  {formatDate(message.createdAt)}
+                </span>
+                <div className="flex-1 h-px bg-gray-200" />
+              </div>
+            )}
+            <MessageItem
+              message={message}
+              isNew={message.id === newAIMessageId}
+            />
+          </div>
+        );
+      })}
 
       {/* AI 응답 에러 */}
       {aiError && (
