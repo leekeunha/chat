@@ -1,0 +1,48 @@
+import { NextRequest, NextResponse } from 'next/server';
+import { chatStore } from '@/lib/store';
+import { updateChatTitleSchema } from '@/lib/schemas';
+
+type Params = { params: Promise<{ chatId: string }> };
+
+// GET /api/chats/[chatId] - 채팅방 조회
+export async function GET(_request: NextRequest, { params }: Params) {
+  const { chatId } = await params;
+  const chat = chatStore.getChat(chatId);
+
+  if (!chat) {
+    return NextResponse.json({ error: '채팅방을 찾을 수 없습니다.' }, { status: 404 });
+  }
+
+  return NextResponse.json(chat);
+}
+
+// DELETE /api/chats/[chatId] - 채팅방 삭제
+export async function DELETE(_request: NextRequest, { params }: Params) {
+  const { chatId } = await params;
+
+  if (!chatStore.chatExists(chatId)) {
+    return NextResponse.json({ error: '채팅방을 찾을 수 없습니다.' }, { status: 404 });
+  }
+
+  chatStore.deleteChat(chatId);
+  return NextResponse.json({ success: true });
+}
+
+// PATCH /api/chats/[chatId] - 채팅방 제목 수정
+export async function PATCH(request: NextRequest, { params }: Params) {
+  const { chatId } = await params;
+  const body = await request.json();
+  const parsed = updateChatTitleSchema.safeParse(body);
+
+  if (!parsed.success) {
+    return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
+  }
+
+  const chat = chatStore.updateChatTitle(chatId, parsed.data.title);
+
+  if (!chat) {
+    return NextResponse.json({ error: '채팅방을 찾을 수 없습니다.' }, { status: 404 });
+  }
+
+  return NextResponse.json(chat);
+}
