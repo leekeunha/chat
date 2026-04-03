@@ -1,24 +1,9 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useNetworkStatus } from '@/hooks/useNetworkStatus';
 
 export default function NetworkStatus() {
-  const [isOnline, setIsOnline] = useState(true);
-
-  useEffect(() => {
-    setIsOnline(navigator.onLine);
-
-    const handleOnline = () => setIsOnline(true);
-    const handleOffline = () => setIsOnline(false);
-
-    window.addEventListener('online', handleOnline);
-    window.addEventListener('offline', handleOffline);
-
-    return () => {
-      window.removeEventListener('online', handleOnline);
-      window.removeEventListener('offline', handleOffline);
-    };
-  }, []);
+  const isOnline = useNetworkStatus();
 
   if (isOnline) {
     return null;

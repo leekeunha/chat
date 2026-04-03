@@ -8,11 +8,6 @@ export class ChatClient {
     return handleResponse<RemoteChat[]>(res);
   }
 
-  async fetchChat(chatId: string): Promise<RemoteChat> {
-    const res = await fetch(`${API_BASE}/chats/${chatId}`);
-    return handleResponse<RemoteChat>(res);
-  }
-
   async createChat(message: string): Promise<RemoteChat> {
     const res = await fetch(`${API_BASE}/chats`, {
       method: 'POST',

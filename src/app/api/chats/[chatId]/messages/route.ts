@@ -5,7 +5,6 @@ import { sendMessageSchema } from '@/lib/schemas';
 import { ERROR_MESSAGES } from '@/constants';
 import type { Params } from '../types';
 
-// GET /api/chats/[chatId]/messages?page=1 - 메시지 목록 조회 (50개씩 페이지네이션)
 export async function GET(request: NextRequest, { params }: Params) {
   const { chatId } = await params;
 
@@ -20,7 +19,6 @@ export async function GET(request: NextRequest, { params }: Params) {
   return NextResponse.json(result);
 }
 
-// POST /api/chats/[chatId]/messages - 메시지 전송
 export async function POST(request: NextRequest, { params }: Params) {
   const { chatId } = await params;
 

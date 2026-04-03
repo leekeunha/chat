@@ -9,11 +9,6 @@ export class ChatService {
     return data.map((item) => new ChatModel(item));
   }
 
-  async fetchChat(chatId: string): Promise<ChatModel> {
-    const data = await this.client.fetchChat(chatId);
-    return new ChatModel(data);
-  }
-
   async createChat(message: string): Promise<ChatModel> {
     const data = await this.client.createChat(message);
     return new ChatModel(data);

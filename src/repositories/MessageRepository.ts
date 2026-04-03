@@ -1,4 +1,5 @@
 import type { Message, PaginatedMessages } from './types';
+import { paginate } from '@/lib/paginate';
 
 const g = globalThis as typeof globalThis & { _messages?: Record<string, Message[]> };
 if (!g._messages) {
@@ -12,15 +13,12 @@ export class MessageRepository {
 
   static getPage(chatId: string, page: number, limit = 50): PaginatedMessages {
     const msgs = this.store[chatId] ?? [];
-    const total = msgs.length;
-    const totalPages = Math.max(1, Math.ceil(total / limit));
-    const end = total - (page - 1) * limit;
-    const start = Math.max(0, end - limit);
+    const result = paginate(msgs, page, limit);
     return {
-      messages: msgs.slice(start, end),
-      page,
-      totalPages,
-      hasMore: start > 0,
+      messages: result.items,
+      page: result.page,
+      totalPages: result.totalPages,
+      hasMore: result.hasMore,
     };
   }
 

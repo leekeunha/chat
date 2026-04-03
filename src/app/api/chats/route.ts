@@ -2,7 +2,6 @@ import { NextRequest, NextResponse } from 'next/server';
 import { ChatRepository } from '@/repositories/ChatRepository';
 import { createChatSchema } from '@/lib/schemas';
 
-// GET /api/chats - 채팅방 목록 조회
 export async function GET() {
   const chats = ChatRepository.getAll().sort((a, b) => {
     const aTime = a.lastMessageAt ?? a.createdAt;
@@ -12,7 +11,6 @@ export async function GET() {
   return NextResponse.json(chats);
 }
 
-// POST /api/chats - 채팅방 생성
 export async function POST(request: NextRequest) {
   const body = await request.json();
   const parsed = createChatSchema.safeParse(body);

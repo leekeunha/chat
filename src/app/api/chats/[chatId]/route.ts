@@ -5,7 +5,6 @@ import { updateChatTitleSchema } from '@/lib/schemas';
 import { ERROR_MESSAGES } from '@/constants';
 import type { Params } from './types';
 
-// GET /api/chats/[chatId] - 채팅방 조회
 export async function GET(_request: NextRequest, { params }: Params) {
   const { chatId } = await params;
   const chat = ChatRepository.findById(chatId);
@@ -17,7 +16,6 @@ export async function GET(_request: NextRequest, { params }: Params) {
   return NextResponse.json(chat);
 }
 
-// DELETE /api/chats/[chatId] - 채팅방 삭제
 export async function DELETE(_request: NextRequest, { params }: Params) {
   const { chatId } = await params;
 
@@ -30,7 +28,6 @@ export async function DELETE(_request: NextRequest, { params }: Params) {
   return NextResponse.json({ success: true });
 }
 
-// PATCH /api/chats/[chatId] - 채팅방 제목 수정
 export async function PATCH(request: NextRequest, { params }: Params) {
   const { chatId } = await params;
   const body = await request.json();

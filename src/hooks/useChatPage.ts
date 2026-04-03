@@ -12,14 +12,12 @@ export function useChatPage(chatId: string) {
   const aiResponse = useRequestAIResponse(chatId);
 
   const sendAndRespond = useCallback(
-    async (content: string) => {
+    (content: string, onError?: () => void) => {
       aiResponse.clearNewAIMessage();
-      try {
-        await sendMessage.mutateAsync(content);
-        await aiResponse.mutateAsync();
-      } catch {
-        // React Query가 각 mutation의 isError / error 상태를 자동으로 관리
-      }
+      sendMessage.mutate(content, {
+        onSuccess: () => aiResponse.mutate(),
+        onError,
+      });
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [chatId],
@@ -33,7 +31,7 @@ export function useChatPage(chatId: string) {
     if (pending) {
       initialSentRef.current = true;
       sessionStorage.removeItem(PENDING_MSG_KEY);
-      sendAndRespond(pending).catch(() => router.push('/'));
+      sendAndRespond(pending, () => router.push('/'));
     }
   }, [sendAndRespond, router]);
 

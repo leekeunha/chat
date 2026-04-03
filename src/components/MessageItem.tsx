@@ -1,4 +1,5 @@
 import FadeInText from './FadeInText';
+import { formatTime } from '@/lib/utils';
 import type { MessageItemProps } from './types';
 
 export default function MessageItem({ message, isNew = false }: MessageItemProps) {
@@ -24,7 +25,7 @@ export default function MessageItem({ message, isNew = false }: MessageItemProps
             <FadeInText text={message.content} animate={isNew} wordDelay={120} />
           )}
         </div>
-        <span className="text-xs text-gray-400">{message.formattedCreatedAt}</span>
+        <span className="text-xs text-gray-400">{formatTime(message.createdAt)}</span>
       </div>
     </div>
   );
