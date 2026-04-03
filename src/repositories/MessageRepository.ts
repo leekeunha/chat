@@ -2,7 +2,6 @@ import type { Message, PaginatedMessages } from './types';
 import { paginate } from '@/lib/paginate';
 
 // ChatRepository와 동일한 이유로 globalThis에 저장 (HMR 대응)
-// chatId를 키로 메시지 배열을 관리한다.
 const g = globalThis as typeof globalThis & { _messages?: Record<string, Message[]> };
 if (!g._messages) {
   g._messages = {};

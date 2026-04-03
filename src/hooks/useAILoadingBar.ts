@@ -1,13 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { LOADING_BAR } from '@/constants';
 
-// 로딩바 표시 흐름: hidden → filling(85%까지 채움) → completing(100%) → fading(투명화) → hidden
 type Phase = 'hidden' | 'filling' | 'completing' | 'fading';
 
 export function useAILoadingBar(isLoading: boolean) {
   const [phase, setPhase] = useState<Phase>('hidden');
   const [width, setWidth] = useState(0);
-  // 예약된 타이머들을 추적해서 isLoading이 바뀔 때 한꺼번에 취소할 수 있게 한다.
   const timersRef = useRef<ReturnType<typeof setTimeout>[]>([]);
 
   const clearTimers = () => {

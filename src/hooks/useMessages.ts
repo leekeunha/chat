@@ -7,7 +7,6 @@ export function useMessages(chatId: string) {
     queryKey: ['messages', chatId],
     queryFn: ({ pageParam }) => messageService.fetchMessages(chatId, pageParam as number),
     initialPageParam: 1,
-    // hasMore가 false이면 undefined를 반환해 더 이상 페이지를 요청하지 않는다.
     getNextPageParam: (lastPage) => (lastPage.hasMore ? lastPage.page + 1 : undefined),
     enabled: !!chatId,
   });

@@ -34,7 +34,6 @@ export async function POST(request: NextRequest, { params }: Params) {
   }
 
   const message = MessageRepository.add(chatId, 'user', parsed.data.content);
-  // 메시지 저장 후 채팅방의 미리보기(lastMessage)도 함께 갱신한다.
   ChatRepository.update(chatId, { lastMessage: message.content, lastMessageAt: message.createdAt });
   return NextResponse.json(message, { status: 201 });
 }

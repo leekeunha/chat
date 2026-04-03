@@ -11,12 +11,10 @@ export default function Sidebar() {
 
   return (
     <aside className="flex h-screen w-[260px] flex-shrink-0 flex-col bg-gray-50 border-r border-gray-200">
-      {/* 헤더: 로고 */}
       <div className="flex items-center px-3 pt-4 pb-2">
         <Logo />
       </div>
 
-      {/* New Chat 버튼 */}
       <div className="px-3 pb-3">
         <Link
           href="/"
@@ -31,7 +29,6 @@ export default function Sidebar() {
 
       <div className="mx-3 border-t border-gray-200" />
 
-      {/* 채팅방 목록 */}
       <div className="flex-1 overflow-y-auto px-3 py-3">
         <p className="mb-1 px-2 text-xs font-semibold text-gray-400 uppercase tracking-wider">
           Your chats
