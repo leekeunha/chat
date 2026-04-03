@@ -1,22 +1,22 @@
 import { useState } from 'react';
 import { usePathname } from 'next/navigation';
-import { useChats } from './useChats';
-import { useDeleteChat } from './useDeleteChat';
+import { useChatRooms } from './useChatRooms';
+import { useDeleteChatRoom } from './useDeleteChatRoom';
 
 export function useSidebar() {
-  const { data: chats = [], isLoading } = useChats();
-  const { mutate: deleteChat, isPending: isDeleting } = useDeleteChat();
+  const { data: chatRooms = [], isLoading } = useChatRooms();
+  const { mutate: deleteChatRoom, isPending: isDeleting } = useDeleteChatRoom();
   const pathname = usePathname();
-  const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [deletingChatRoomId, setDeletingChatRoomId] = useState<string | null>(null);
 
-  const handleDelete = (e: React.MouseEvent, chatId: string) => {
+  const handleDeleteChatRoom = (e: React.MouseEvent, chatId: string) => {
     e.preventDefault();
     e.stopPropagation();
-    setDeletingId(chatId);
-    deleteChat(chatId, {
-      onSettled: () => setDeletingId(null),
+    setDeletingChatRoomId(chatId);
+    deleteChatRoom(chatId, {
+      onSettled: () => setDeletingChatRoomId(null),
     });
   };
 
-  return { chats, isLoading, pathname, deletingId, isDeleting, handleDelete };
+  return { chatRooms, isLoading, pathname, deletingChatRoomId, isDeleting, handleDeleteChatRoom };
 }

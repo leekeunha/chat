@@ -16,7 +16,6 @@ export default function Logo() {
         height={28}
         className="rounded"
       />
-      wrtn.
-    </Link>
+      뤼튼 채팅 과제 - 이근하</Link>
   );
 }

@@ -1,13 +1,13 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { chatService } from '@/services';
 
-export function useCreateChat() {
+export function useCreateChatRoom() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (message: string) => chatService.createChat(message),
+    mutationFn: (firstMessage: string) => chatService.createChatRoom(firstMessage),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['chats'] });
+      queryClient.invalidateQueries({ queryKey: ['chatRooms'] });
     },
   });
 }

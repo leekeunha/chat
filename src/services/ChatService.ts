@@ -1,25 +1,25 @@
 import type { ChatClient } from '@/httpClient/ChatClient';
-import { ChatModel } from '@/models/ChatModel';
+import { Chat } from '@/models/Chat';
 
 export class ChatService {
   constructor(private readonly client: ChatClient) {}
 
-  async fetchChats(): Promise<ChatModel[]> {
-    const data = await this.client.fetchChats();
-    return data.map((item) => new ChatModel(item));
+  async fetchChatRooms(): Promise<Chat[]> {
+    const data = await this.client.fetchChatRooms();
+    return data.map((item) => new Chat(item));
   }
 
-  async createChat(message: string): Promise<ChatModel> {
-    const data = await this.client.createChat(message);
-    return new ChatModel(data);
+  async createChatRoom(firstMessage: string): Promise<Chat> {
+    const data = await this.client.createChatRoom(firstMessage);
+    return new Chat(data);
   }
 
-  async deleteChat(chatId: string): Promise<void> {
-    return this.client.deleteChat(chatId);
+  async deleteChatRoom(chatId: string): Promise<void> {
+    return this.client.deleteChatRoom(chatId);
   }
 
-  async updateChatTitle(chatId: string, title: string): Promise<ChatModel> {
-    const data = await this.client.updateChatTitle(chatId, title);
-    return new ChatModel(data);
+  async renameChatRoom(chatId: string, title: string): Promise<Chat> {
+    const data = await this.client.renameChatRoom(chatId, title);
+    return new Chat(data);
   }
 }

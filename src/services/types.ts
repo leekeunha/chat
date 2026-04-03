@@ -1,7 +1,7 @@
-import type { MessageModel } from '@/models/MessageModel';
+import type { Message } from '@/models/Message';
 
 export interface PaginatedMessageModels {
-  messages: MessageModel[];
+  messages: Message[];
   page: number;
   totalPages: number;
   hasMore: boolean;

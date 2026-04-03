@@ -4,7 +4,7 @@ import MessageForm from '@/components/MessageForm';
 import { useHomePage } from '@/hooks/useHomePage';
 
 export default function HomePage() {
-  const { draft, isPending, handleValueChange, handleSubmit } = useHomePage();
+  const { draft, isCreatingChatRoom, handleDraftChange, handleSubmit } = useHomePage();
 
   return (
     <div className="flex flex-1 flex-col items-center justify-center gap-8 px-6 py-12">
@@ -18,9 +18,9 @@ export default function HomePage() {
       <div className="w-full max-w-2xl">
         <MessageForm
           onSubmit={handleSubmit}
-          disabled={isPending}
+          disabled={isCreatingChatRoom}
           initialValue={draft}
-          onValueChange={handleValueChange}
+          onValueChange={handleDraftChange}
         />
       </div>
     </div>

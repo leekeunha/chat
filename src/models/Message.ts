@@ -1,6 +1,6 @@
 import type { RemoteMessage } from './RemoteMessage';
 
-export class MessageModel {
+export class Message {
   readonly #id: string;
   readonly #chatId: string;
   readonly #role: 'user' | 'assistant';

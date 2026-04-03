@@ -1,6 +1,6 @@
 import type { RemoteChat } from './RemoteChat';
 
-export class ChatModel {
+export class Chat {
   readonly #id: string;
   readonly #title: string;
   readonly #lastMessage: string | null;
@@ -35,8 +35,8 @@ export class ChatModel {
     return this.#createdAt;
   }
 
-  withTitle(title: string): ChatModel {
-    return new ChatModel({
+  withTitle(title: string): Chat {
+    return new Chat({
       id: this.#id,
       title,
       lastMessage: this.#lastMessage,

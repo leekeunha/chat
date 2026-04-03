@@ -2,12 +2,12 @@
 
 import Link from 'next/link';
 import { PencilIcon, TrashIcon } from './icons';
-import { useChatItem } from '@/hooks/useChatItem';
+import { useChatRoomItem } from '@/hooks/useChatRoomItem';
 import { formatTime } from '@/lib/utils';
 import type { ChatItemProps } from './types';
 
 export default function ChatItem({ chat, isActive, isDeleting, onDelete }: ChatItemProps) {
-  const { isEditing, editValue, setEditValue, inputRef, isUpdating, handleEditStart, handleEditSave, handleEditKeyDown } = useChatItem(chat);
+  const { isEditing, editValue, setEditValue, inputRef, isRenaming, handleEditStart, handleEditSave, handleEditKeyDown } = useChatRoomItem(chat);
 
   if (isEditing) {
     return (
@@ -19,7 +19,7 @@ export default function ChatItem({ chat, isActive, isDeleting, onDelete }: ChatI
             onChange={(e) => setEditValue(e.target.value)}
             onKeyDown={handleEditKeyDown}
             onBlur={handleEditSave}
-            disabled={isUpdating}
+            disabled={isRenaming}
             className="w-full rounded-md border border-indigo-400 bg-white px-2 py-1 text-sm font-medium text-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 disabled:opacity-50"
             aria-label="채팅방 제목 편집"
           />

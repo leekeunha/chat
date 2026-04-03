@@ -18,6 +18,8 @@ export function useInfiniteScroll({
   onFetchMore,
 }: UseInfiniteScrollOptions) {
   const scrollContainerRef = useRef<HTMLDivElement>(null);
+  // 이전 페이지 로드 전 scrollHeight를 기억해두고, 로드 후 차이만큼 scrollTop을 보정해서
+  // 위쪽 메시지가 추가돼도 현재 보던 위치가 유지되게 한다.
   const prevScrollHeightRef = useRef<number>(0);
   const isFirstLoadRef = useRef(true);
   const topSentinelRef = useRef<HTMLDivElement>(null);

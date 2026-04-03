@@ -6,6 +6,7 @@ export function useFadeInText(
   wordDelay: number,
   onComplete?: () => void
 ) {
+  // 캡처 그룹 /(\s+)/으로 split하면 공백 토큰도 배열에 포함되어 단어 간 간격이 유지된다.
   const words = text.split(/(\s+)/);
   const [visibleCount, setVisibleCount] = useState(animate ? 0 : words.length);
 

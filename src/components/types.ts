@@ -1,5 +1,5 @@
-import type { MessageModel } from '@/models/MessageModel';
-import type { ChatModel } from '@/models/ChatModel';
+import type { Message } from '@/models/Message';
+import type { Chat } from '@/models/Chat';
 
 export interface AILoadingBarProps {
   isLoading: boolean;
@@ -34,7 +34,7 @@ export interface MessageFormHandle {
 }
 
 export interface MessageItemProps {
-  message: MessageModel;
+  message: Message;
   isNew?: boolean;
 }
 
@@ -51,7 +51,7 @@ export interface LoadingDotsProps {
 }
 
 export interface ChatItemProps {
-  chat: ChatModel;
+  chat: Chat;
   isActive: boolean;
   isDeleting: boolean;
   onDelete: (e: React.MouseEvent, chatId: string) => void;

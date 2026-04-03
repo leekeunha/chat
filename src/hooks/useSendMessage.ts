@@ -8,7 +8,7 @@ export function useSendMessage(chatId: string) {
     mutationFn: (content: string) => messageService.sendMessage(chatId, content),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['messages', chatId] });
-      queryClient.invalidateQueries({ queryKey: ['chats'] });
+      queryClient.invalidateQueries({ queryKey: ['chatRooms'] });
     },
   });
 }

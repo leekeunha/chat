@@ -24,6 +24,8 @@ export function useChatPage(chatId: string) {
   );
 
   useEffect(() => {
+    // 홈에서 채팅방 생성 시 입력한 첫 메시지를 sessionStorage에 저장해두고,
+    // 여기서 한 번만 꺼내서 전송한다. initialSentRef로 StrictMode 이중 실행 방어.
     if (initialSentRef.current) {
       return;
     }
